@@ -9,7 +9,24 @@ let url;
 const clients = [];
 
 before(async () => {
-  server = createWatchServer({ port: 0, hostGraceMs: 300, memberGraceMs: 300, syncIntervalMs: 200, clientOrigins: ['http://localhost:5173'] });
+  server = createWatchServer(
+    {
+      port: 0,
+      hostGraceMs: 300,
+      memberGraceMs: 300,
+      syncIntervalMs: 200,
+      clientOrigins: ['http://localhost:5173'],
+    },
+    {
+      persistence: {
+        saveRoom: async () => {},
+        saveChatMessage: async () => {},
+        getChatMessages: async () => [],
+        deleteRoomData: async () => {},
+      },
+    }
+  );
+
   await new Promise((resolve) => server.httpServer.listen(0, resolve));
   url = `http://localhost:${server.httpServer.address().port}`;
 });
