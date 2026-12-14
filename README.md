@@ -206,6 +206,17 @@ Required production environment variables:
 **Frontend**
 - `VITE_SERVER_URL`
 
+## Application Screenshots
+
+### 1. Home Screen
+![WatchTogether Home Screen](screenshots/01-home-screen.png)
+
+### 2. Active Watch Room
+![Active Watch Room](screenshots/02-active-watch-room.png)
+
+### 3. Chat and Playback Synchronization
+![Chat and Playback](screenshots/03-chat-and-playback.png)
+
 ## Author
 
 **Shashank Singh Sengar**
