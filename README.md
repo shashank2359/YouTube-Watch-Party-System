@@ -1,37 +1,40 @@
-# WatchTogether — YouTube Watch Party
+# WatchTogether - YouTube Watch Party
 
-**WatchTogether** is a real-time YouTube watch-party application that allows people to watch videos together in shared rooms. It synchronizes playback across participants and provides room management, role-based permissions, playback approval requests, and real-time chat.
+WatchTogether is a real-time YouTube watch-party application that allows multiple users to watch videos together in shared rooms. It synchronizes video playback, provides role-based room management, supports playback approval requests, and includes real-time chat with MongoDB persistence.
 
 ## Live Demo
 
-- **Live Application:** https://youtube-watch-party-system-ettz.onrender.com
-- **Backend API Health:** https://youtube-watch-party-system-backend.onrender.com/health
-- **GitHub Repository:** https://github.com/shashank2359/YouTube-Watch-Party-System
+- **Frontend:** https://youtube-watch-party-system-ettz.onrender.com
+- **Backend Health:** https://youtube-watch-party-system-backend.onrender.com/health
+- **GitHub:** https://github.com/shashank2359/YouTube-Watch-Party-System
 
 ## Features
 
-- **Create and Join Rooms:** Create a watch room and invite others using a room code or shareable link.
-- **Synchronized Playback:** Synchronize play, pause, seek, and YouTube video changes in real time.
-- **YouTube Integration:** Play YouTube videos using the YouTube IFrame Player API.
-- **Role-Based Access Control:** Host, Moderator, and Participant roles with server-side permission checks.
-- **Playback Requests:** Participants can request playback changes, which authorized users can approve or decline.
-- **Room Management:** Assign roles, remove participants, and transfer host privileges.
-- **Real-Time Chat:** Exchange messages and emojis with other participants in a room.
-- **Reconnection Support:** Restore room participation after temporary connection interruptions.
-- **Responsive Interface:** A modern dark-themed interface for managing rooms, playback, participants, and chat.
+- Create and join rooms using unique room codes.
+- Synchronize YouTube video playback, pause, and seeking.
+- Host, Moderator, and Participant roles.
+- Playback permission requests and approval workflow.
+- Participant management and host transfer.
+- Real-time room chat.
+- MongoDB persistence for room information and chat history.
+- Restore saved rooms after backend restarts.
+- Reconnection support for disconnected participants.
+- Input validation, rate limiting, and server-side authorization.
+- Responsive user interface.
 
 ## Technology Stack
 
-| Category | Technologies |
+| Layer | Technologies |
 |---|---|
-| Frontend | React 19, Vite, Tailwind CSS 4 |
-| Routing | React Router |
+| Frontend | React 19, Vite |
+| Styling | Tailwind CSS 4 |
 | Backend | Node.js, Express.js |
-| Real-Time Communication | Socket.IO |
-| YouTube Integration | YouTube IFrame Player API |
-| Security | CORS, express-rate-limit, server-side role validation |
-| Development Tools | npm, Git, GitHub |
+| Database | MongoDB Atlas, Mongoose |
+| Real-time communication | Socket.IO |
+| Video integration | YouTube IFrame Player API |
+| Security | CORS, rate limiting, server-side validation |
 | Deployment | Render |
+| Version control | Git, GitHub |
 
 ## Project Structure
 
@@ -40,7 +43,9 @@ YouTube-Watch-Party-System/
 ├── backend/
 │   ├── src/
 │   │   ├── config/
+│   │   ├── models/
 │   │   ├── rooms/
+│   │   ├── services/
 │   │   ├── sockets/
 │   │   ├── utils/
 │   │   ├── app.js
@@ -51,31 +56,21 @@ YouTube-Watch-Party-System/
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── App.jsx
-│   │   └── main.jsx
 │   ├── .env.example
 │   └── package.json
 ├── ARCHITECTURE.md
 ├── TESTING.md
-├── render.yaml
 └── README.md
 ```
 
-## Prerequisites
+## Getting Started
 
-To run the project locally, install:
+### Prerequisites
 
-- [Node.js 20 or later](https://nodejs.org/)
-- npm, included with Node.js
-- [Git](https://git-scm.com/downloads)
-
-No MongoDB installation is required for the current in-memory room implementation.
-
-## Installation and Setup
+- Node.js 20 or later
+- npm
+- Git
+- MongoDB Atlas account and database connection string
 
 ### 1. Clone the repository
 
@@ -84,70 +79,55 @@ git clone https://github.com/shashank2359/YouTube-Watch-Party-System.git
 cd YouTube-Watch-Party-System
 ```
 
-### 2. Configure and start the backend
-
-Open a terminal in the project root:
+### 2. Configure the backend
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file by copying the example.
+Create your environment file:
 
 **Windows PowerShell:**
-
 ```powershell
 Copy-Item .env.example .env
 ```
 
-**macOS/Linux:**
-
-```bash
-cp .env.example .env
-```
-
-Configure the backend environment variables:
+Configure the required backend environment variables in `backend/.env`:
 
 ```env
 PORT=4000
 NODE_ENV=development
 CLIENT_ORIGIN=http://localhost:5173
+MONGODB_URI=your_mongodb_atlas_connection_string
 ```
 
-Start the development server:
+Replace the MongoDB placeholder with your own Atlas connection string. Never commit your actual `.env` file.
+
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-The backend will run at `http://localhost:4000`.
+Backend URL: `http://localhost:4000`
 
-Verify the health endpoint:
+Health check: `http://localhost:4000/health`
 
-http://localhost:4000/health
+### 3. Configure the frontend
 
-### 3. Configure and start the frontend
-
-Open a second terminal in the project root:
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Create the frontend environment file.
+Create the frontend environment file:
 
 **Windows PowerShell:**
-
 ```powershell
 Copy-Item .env.example .env
-```
-
-**macOS/Linux:**
-
-```bash
-cp .env.example .env
 ```
 
 Set the backend URL in `frontend/.env`:
@@ -162,55 +142,72 @@ Start the frontend:
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Open `http://localhost:5173`.
 
-## Running Tests
+## Database Design
 
-Run the backend automated test suite:
+The application uses MongoDB Atlas with Mongoose.
 
-```bash
+**RoomRecord**
+- Room ID
+- Room name
+- Current video ID
+- Playback state and position
+- Version and timestamps
+
+**ChatMessage**
+- Message ID
+- Room ID
+- User ID
+- Username
+- Message text
+- Creation timestamp
+
+Room information and chat history are saved in MongoDB. On backend startup, saved rooms are restored. Chat history is retrieved when participants join.
+
+## Testing
+
+Backend automated tests:
+
+```powershell
 cd backend
-npm test
+node --test --test-reporter=spec --test-timeout=10000 "test/*.test.js"
 ```
 
-Build the frontend for production:
+Latest verified result: **22 tests passed, 0 failed.**
 
-```bash
+Frontend production build:
+
+```powershell
 cd frontend
-npm install
 npm run build
 ```
 
-The backend test suite previously passed all 22 tests, and the frontend production build completed successfully.
+The frontend production build completed successfully.
 
-For additional test details, see [TESTING.md](https://github.com/shashank2359/YouTube-Watch-Party-System/blob/main/TESTING.md).
-
-## How It Works
-
-1. A user creates a room and becomes its Host.
-2. Other users join using the room code or shared link.
-3. The frontend connects to the backend using Socket.IO.
-4. The backend manages room membership, roles, playback state, and chat events.
-5. Playback updates are broadcast to connected participants to keep their YouTube players synchronized.
-6. Participants request permission for playback changes, while Hosts and Moderators can approve or reject those requests.
-7. The frontend renders the synchronized player and room interface.
+See [TESTING.md](TESTING.md) for more details.
 
 ## Deployment
 
-The application is deployed on [Render](https://render.com/).
+The application is deployed on Render.
 
-- **Frontend:** Render Static Site
-- **Backend:** Render Web Service
-- **Communication:** Socket.IO over the deployed backend URL
-- **Frontend configuration:** `VITE_SERVER_URL`
-- **Backend configuration:** `CLIENT_ORIGIN`
+- Frontend: Render web service
+- Backend: Render web service
+- Database: MongoDB Atlas
+- Real-time communication: Socket.IO
 
-The frontend uses a rewrite rule to support direct navigation to room URLs.
+Required production environment variables:
+
+**Backend**
+- `MONGODB_URI`
+- `CLIENT_ORIGIN`
+- `NODE_ENV`
+
+**Frontend**
+- `VITE_SERVER_URL`
 
 ## Author
 
 **Shashank Singh Sengar**
 
 GitHub: https://github.com/shashank2359
-
----
