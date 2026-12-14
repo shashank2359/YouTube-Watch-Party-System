@@ -209,13 +209,13 @@ Required production environment variables:
 ## Application Screenshots
 
 ### 1. Home Screen
-![WatchTogether Home Screen](screenshots/01-home-screen.png)
+![WatchTogether Home Screen](screenshots/Screenshot 2026-12-14 220912.png)
 
 ### 2. Active Watch Room
-![Active Watch Room](screenshots/02-active-watch-room.png)
+![Active Watch Room](screenshots/Screenshot 2026-12-14 220624.png)
 
 ### 3. Chat and Playback Synchronization
-![Chat and Playback](screenshots/03-chat-and-playback.png)
+![Chat and Playback](screenshots/Screenshot 2026-12-14 220337.png)
 
 ## Author
 
